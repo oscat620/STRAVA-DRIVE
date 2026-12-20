@@ -1,6 +1,7 @@
 import * as Location from 'expo-location';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import type { Car } from '@/lib/cars';
 import { computeStats, saveTrip, type Trip, type TripPoint } from '@/lib/trips';
 
 // Ignoramos lecturas GPS poco precisas (más de 30 m de error) para que la ruta no "salte".
@@ -54,6 +55,7 @@ export function useRecorder() {
           longitude: loc.coords.longitude,
           timestamp: loc.timestamp,
           speedKmh: speed != null && speed >= 0 ? speed * 3.6 : null,
+          altitudeM: loc.coords.altitude,
         };
         pointsRef.current = [...pointsRef.current, point];
         setPoints(pointsRef.current);
@@ -62,7 +64,7 @@ export function useRecorder() {
   }, []);
 
   // Para la grabación y guarda el trayecto. Devuelve el trayecto (o nada si no hubo ruta).
-  const stop = useCallback(async (): Promise<Trip | null> => {
+  const stop = useCallback(async (car: Car | null): Promise<Trip | null> => {
     subscription.current?.remove();
     subscription.current = null;
     setRecording(false);
@@ -75,6 +77,8 @@ export function useRecorder() {
       endedAt,
       points: pts,
       ...computeStats(pts, startedAt, endedAt),
+      carId: car?.id ?? null,
+      carName: car?.name ?? null,
     };
     await saveTrip(trip);
     return trip;

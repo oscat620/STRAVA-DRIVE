@@ -3,13 +3,16 @@ import { useEffect, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { DriveMap } from '@/components/drive-map';
+import { LineChart } from '@/components/line-chart';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { MapColors } from '@/constants/map-style';
 import { AccentColor, Spacing } from '@/constants/theme';
 import { repeatTrip } from '@/lib/repeat';
 import {
+  computeElevation,
   deleteTrip,
+  distanceBetween,
   formatDate,
   formatDuration,
   formatKm,
@@ -57,6 +60,7 @@ export default function TrayectoScreen() {
       <ScrollView contentContainerStyle={styles.content}>
         <ThemedText type="smallBold" themeColor="textSecondary">
           {formatDate(trip.startedAt)}
+          {trip.carName ? `  ·  🚗 ${trip.carName}` : ''}
         </ThemedText>
 
         <View style={styles.grid}>
@@ -65,6 +69,8 @@ export default function TrayectoScreen() {
           <Stat label="Vel. media" value={formatKmh(trip.avgKmh)} />
           <Stat label="Vel. máxima" value={formatKmh(trip.maxKmh)} />
         </View>
+
+        <Charts trip={trip} />
 
         <Pressable
           onPress={() => repeatTrip(trip)}
@@ -82,6 +88,45 @@ export default function TrayectoScreen() {
   );
 }
 
+// Gráficas de velocidad (según el tiempo) y de altimetría (según la distancia).
+function Charts({ trip }: { trip: Trip }) {
+  const t0 = trip.points[0]?.timestamp ?? trip.startedAt;
+  const speed = trip.points
+    .filter((p) => p.speedKmh != null)
+    .map((p) => ({ x: (p.timestamp - t0) / 60000, y: p.speedKmh as number }));
+
+  const altitude: { x: number; y: number }[] = [];
+  let dist = 0;
+  trip.points.forEach((p, i) => {
+    if (i > 0) dist += distanceBetween(trip.points[i - 1], p);
+    if (p.altitudeM != null) altitude.push({ x: dist / 1000, y: p.altitudeM });
+  });
+  const elev = computeElevation(trip.points);
+
+  return (
+    <>
+      <LineChart
+        title="Velocidad"
+        data={speed}
+        color={MapColors.route}
+        unit="km/h"
+        xLabelStart="0 min"
+        xLabelEnd={`${Math.round(trip.durationS / 60)} min`}
+        summary={`máx. ${formatKmh(trip.maxKmh)}`}
+      />
+      <LineChart
+        title="Altimetría"
+        data={altitude}
+        color={MapColors.start}
+        unit="m"
+        xLabelStart="0 km"
+        xLabelEnd={formatKm(trip.distanceM)}
+        summary={elev ? `↗ ${Math.round(elev.gainM)} m de subida` : undefined}
+      />
+    </>
+  );
+}
+
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <ThemedView type="backgroundElement" style={styles.stat}>
@@ -96,7 +141,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   center: { alignItems: 'center', justifyContent: 'center' },
-  map: { height: 320 },
+  map: { height: 260 },
   content: { padding: Spacing.three, gap: Spacing.three },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
   stat: { flexBasis: '48%', flexGrow: 1, padding: Spacing.three, borderRadius: 20 },

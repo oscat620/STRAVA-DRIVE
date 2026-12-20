@@ -6,6 +6,7 @@ export type TripPoint = {
   longitude: number;
   timestamp: number; // milisegundos
   speedKmh: number | null;
+  altitudeM?: number | null; // metros sobre el nivel del mar (aprox.)
 };
 
 // Un trayecto guardado.
@@ -18,6 +19,8 @@ export type Trip = {
   durationS: number;
   avgKmh: number;
   maxKmh: number;
+  carId?: string | null;
+  carName?: string | null; // nombre del coche en el momento de grabar
 };
 
 const STORAGE_KEY = 'trips.v1';
@@ -45,6 +48,24 @@ export function computeStats(points: TripPoint[], startedAt: number, endedAt: nu
   const durationS = Math.max(0, Math.round((endedAt - startedAt) / 1000));
   const avgKmh = durationS > 0 ? distanceM / 1000 / (durationS / 3600) : 0;
   return { distanceM, durationS, avgKmh, maxKmh };
+}
+
+// Altitud: subida acumulada, altura mínima y máxima.
+// Solo contamos cambios de más de 3 m para no sumar el "ruido" del GPS.
+export function computeElevation(points: TripPoint[]) {
+  const alts = points.map((p) => p.altitudeM).filter((a): a is number => a != null);
+  if (alts.length < 2) return null;
+  let gainM = 0;
+  let ref = alts[0];
+  for (const a of alts) {
+    if (a - ref > 3) {
+      gainM += a - ref;
+      ref = a;
+    } else if (ref - a > 3) {
+      ref = a;
+    }
+  }
+  return { gainM, minM: Math.min(...alts), maxM: Math.max(...alts) };
 }
 
 export async function loadTrips(): Promise<Trip[]> {

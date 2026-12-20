@@ -22,3 +22,13 @@ const styles = StyleSheet.create({
   box: { backgroundColor: '#DDEFFB', alignItems: 'center', justifyContent: 'center' },
   text: { color: '#33A1FD', fontWeight: '600' },
 });
+
+export function PlaceMap({ latitude, longitude }: { latitude: number; longitude: number }) {
+  return (
+    <View style={[StyleSheet.absoluteFill, styles.box]}>
+      <Text style={styles.text}>
+        📍 {latitude.toFixed(4)}, {longitude.toFixed(4)}
+      </Text>
+    </View>
+  );
+}

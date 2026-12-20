@@ -15,6 +15,10 @@ export default function RootLayout() {
       <Stack>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen
+          name="buscar"
+          options={{ title: 'Buscar destino', presentation: 'modal' }}
+        />
+        <Stack.Screen
           name="trayecto/[id]"
           options={{ title: 'Trayecto', headerBackTitle: 'Atrás' }}
         />

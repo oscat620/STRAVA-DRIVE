@@ -118,3 +118,16 @@ const styles = StyleSheet.create({
   },
   carEmoji: { fontSize: 20 },
 });
+
+// Mapa pequeño centrado en un sitio (para ver un destino buscado).
+export function PlaceMap({ latitude, longitude }: { latitude: number; longitude: number }) {
+  return (
+    <MapView
+      style={StyleSheet.absoluteFill}
+      region={{ latitude, longitude, latitudeDelta: 0.01, longitudeDelta: 0.01 }}
+      showsUserLocation
+      showsPointsOfInterests={false}>
+      <Marker coordinate={{ latitude, longitude }} pinColor={MapColors.end} />
+    </MapView>
+  );
+}
