@@ -8,7 +8,6 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { MapColors } from '@/constants/map-style';
 import { AccentColor, Spacing } from '@/constants/theme';
-import { repeatTrip } from '@/lib/repeat';
 import {
   computeElevation,
   deleteTrip,
@@ -73,7 +72,7 @@ export default function TrayectoScreen() {
         <Charts trip={trip} />
 
         <Pressable
-          onPress={() => repeatTrip(trip)}
+          onPress={() => router.push({ pathname: '/navegar', params: { trip: trip.id } })}
           style={({ pressed }) => [styles.button, pressed && styles.pressed]}>
           <ThemedText style={styles.buttonText}>🔁 Repetir esta ruta</ThemedText>
         </Pressable>

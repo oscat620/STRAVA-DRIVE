@@ -18,6 +18,7 @@ export default function RootLayout() {
           name="buscar"
           options={{ title: 'Buscar destino', presentation: 'modal' }}
         />
+        <Stack.Screen name="navegar" options={{ headerShown: false, presentation: 'fullScreenModal' }} />
         <Stack.Screen
           name="trayecto/[id]"
           options={{ title: 'Trayecto', headerBackTitle: 'Atrás' }}

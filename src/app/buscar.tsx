@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
@@ -7,7 +8,7 @@ import { ThemedView } from '@/components/themed-view';
 import { MapColors } from '@/constants/map-style';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { navigateTo, searchPlaces, type Place } from '@/lib/destination';
+import { searchPlaces, type Place } from '@/lib/destination';
 
 // Pantalla "Buscar destino": escribes un sitio, lo ves en el mapa y pulsas Ir.
 export default function BuscarScreen() {
@@ -90,7 +91,12 @@ export default function BuscarScreen() {
                   )}
                 </View>
                 <Pressable
-                  onPress={() => navigateTo(p)}
+                  onPress={() =>
+                    router.replace({
+                      pathname: '/navegar',
+                      params: { lat: String(p.latitude), lng: String(p.longitude), name: p.label },
+                    })
+                  }
                   style={({ pressed }) => [styles.go, pressed && styles.pressed]}>
                   <ThemedText style={styles.btnText}>Ir</ThemedText>
                 </Pressable>

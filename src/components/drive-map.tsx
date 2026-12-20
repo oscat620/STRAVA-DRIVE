@@ -3,6 +3,7 @@ import { StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import MapView, { Marker, Polyline } from 'react-native-maps';
 
 import { MapColors } from '@/constants/map-style';
+import { bearing, type LatLng } from '@/lib/navigation';
 import type { TripPoint } from '@/lib/trips';
 
 type Props = {
@@ -11,13 +12,18 @@ type Props = {
   mode: 'follow' | 'fit';
   style?: ViewStyle;
   bottomPadding?: number;
+  // Guiado: la ruta que te propone el navegador y el destino.
+  plannedRoute?: LatLng[];
+  destination?: LatLng;
+  // Vista de conducción: mapa inclinado y girado hacia donde vas.
+  driving?: boolean;
 };
 
 export type DriveMapHandle = { recenter: () => void };
 
 // Mapa de Apple (iPhone) o Google (Android) con la ruta dibujada encima.
 export const DriveMap = forwardRef<DriveMapHandle, Props>(function DriveMap(
-  { points, mode, style, bottomPadding = 0 },
+  { points, mode, style, bottomPadding = 0, plannedRoute, destination, driving },
   ref,
 ) {
   const map = useRef<MapView>(null);
@@ -39,12 +45,25 @@ export const DriveMap = forwardRef<DriveMapHandle, Props>(function DriveMap(
     },
   }));
 
-  // Mientras grabas, la cámara sigue al coche.
+  // Mientras grabas, la cámara sigue al coche (y en el guiado, gira hacia donde vas).
+  const prev = coords.length > 1 ? coords[coords.length - 2] : undefined;
   useEffect(() => {
-    if (mode === 'follow' && last) {
+    if (mode !== 'follow' || !last) return;
+    if (driving) {
+      map.current?.animateCamera(
+        {
+          center: last,
+          zoom: 17,
+          pitch: 50,
+          ...(prev ? { heading: bearing(prev, last) } : {}),
+        },
+        { duration: 800 },
+      );
+    } else {
       map.current?.animateCamera({ center: last, zoom: 16 }, { duration: 500 });
     }
-  }, [mode, last?.latitude, last?.longitude]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, driving, last?.latitude, last?.longitude]);
 
   return (
     <MapView
@@ -56,7 +75,30 @@ export const DriveMap = forwardRef<DriveMapHandle, Props>(function DriveMap(
       showsCompass={false}
       toolbarEnabled={false}
       onMapReady={mode === 'fit' ? fit : undefined}>
-      {coords.length > 1 && (
+      {plannedRoute && plannedRoute.length > 1 && (
+        <>
+          <Polyline
+            coordinates={plannedRoute}
+            strokeColor="#1B6FD1"
+            strokeWidth={13}
+            lineCap="round"
+            lineJoin="round"
+          />
+          <Polyline
+            coordinates={plannedRoute}
+            strokeColor={MapColors.route}
+            strokeWidth={9}
+            lineCap="round"
+            lineJoin="round"
+          />
+        </>
+      )}
+      {destination && (
+        <Marker coordinate={destination} anchor={{ x: 0.5, y: 0.5 }}>
+          <Text style={styles.flag}>🏁</Text>
+        </Marker>
+      )}
+      {coords.length > 1 && !plannedRoute && (
         <>
           <Polyline
             coordinates={coords}
@@ -117,6 +159,7 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   carEmoji: { fontSize: 20 },
+  flag: { fontSize: 30 },
 });
 
 // Mapa pequeño centrado en un sitio (para ver un destino buscado).

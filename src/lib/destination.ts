@@ -1,5 +1,4 @@
 import * as Location from 'expo-location';
-import { Alert, Linking, Platform } from 'react-native';
 
 export type Place = { latitude: number; longitude: number; label: string; detail: string };
 
@@ -24,20 +23,4 @@ export async function searchPlaces(query: string): Promise<Place[]> {
       return { latitude: r.latitude, longitude: r.longitude, label, detail };
     }),
   );
-}
-
-// "Ir": abre Apple Maps o Google Maps para que te guíe hasta el destino.
-export function navigateTo(place: Place) {
-  const ll = `${place.latitude},${place.longitude}`;
-  const google = `https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=${ll}`;
-  const apple = `https://maps.apple.com/?daddr=${ll}&dirflg=d`;
-  if (Platform.OS !== 'ios') {
-    Linking.openURL(google);
-    return;
-  }
-  Alert.alert('Ir a ' + place.label, '¿Con qué app quieres que te guíe?', [
-    { text: 'Apple Maps', onPress: () => Linking.openURL(apple) },
-    { text: 'Google Maps', onPress: () => Linking.openURL(google) },
-    { text: 'Cancelar', style: 'cancel' },
-  ]);
 }

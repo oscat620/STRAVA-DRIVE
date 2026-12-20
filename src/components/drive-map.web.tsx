@@ -8,7 +8,15 @@ export type DriveMapHandle = { recenter: () => void };
 // En el navegador no hay mapa nativo: mostramos un recuadro en su lugar (solo para pruebas).
 export const DriveMap = forwardRef<
   DriveMapHandle,
-  { points: TripPoint[]; mode: 'follow' | 'fit'; style?: ViewStyle; bottomPadding?: number }
+  {
+    points: TripPoint[];
+    mode: 'follow' | 'fit';
+    style?: ViewStyle;
+    bottomPadding?: number;
+    plannedRoute?: { latitude: number; longitude: number }[];
+    destination?: { latitude: number; longitude: number };
+    driving?: boolean;
+  }
 >(function DriveMap({ points, style }, ref) {
   useImperativeHandle(ref, () => ({ recenter: () => {} }));
   return (
