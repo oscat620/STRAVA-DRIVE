@@ -32,6 +32,12 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Strava Drive usa tu ubicaci\u00f3n para grabar la ruta de tus trayectos."
+        }
       ]
     ],
     "experiments": {
